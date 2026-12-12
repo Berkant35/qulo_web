@@ -14,7 +14,8 @@
           "/discover",
           "/discover/*",
           "/profile",
-          "/profile/*"
+          "/profile/*",
+          "/analytics"
         ]
       }
     ]

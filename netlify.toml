@@ -129,6 +129,59 @@
   to = "/en/"
   status = 302
 
+# App-only paths (universal links / App Links). With the app installed the OS
+# opens the app and this server never sees the request. Without it — no app,
+# desktop, or an in-app browser that does not hand links to the OS — there is
+# no web page here, so send the visitor to the store instead of a 404.
+# Keep this list equal to the non-invite paths in
+# public/.well-known/apple-app-site-association (tests/app-links.test.mjs).
+# Placed before every `/:locale/...` rule so e.g. `/profile/help` cannot be
+# caught by `/:locale/help`. 302, not 301: these URLs must stay app links.
+[[redirects]]
+  from = "/chat"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/chat/*"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/matches"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/matches/*"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/discover"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/discover/*"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/profile"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/profile/*"
+  to = "/go/app?c=web-applink"
+  status = 302
+
+[[redirects]]
+  from = "/analytics"
+  to = "/go/app?c=web-applink"
+  status = 302
+
 # Shareable quiz. `/q` is the create page, `/q/<slug>` the play page; both are
 # static files under each locale, so the locale-less links are rewritten to the
 # visitor's language. First match wins, so the conditional rules come first and
