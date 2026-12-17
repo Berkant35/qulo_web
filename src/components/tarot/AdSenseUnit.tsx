@@ -17,9 +17,9 @@ export const ADSENSE_CLIENT =
   process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "ca-pub-1650543626009624";
 
 export const ADSENSE_SLOTS = {
-  top: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP ?? "",
-  mid: process.env.NEXT_PUBLIC_ADSENSE_SLOT_MID ?? "",
-  bottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM ?? "",
+  top: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP || "8838567367",
+  mid: process.env.NEXT_PUBLIC_ADSENSE_SLOT_MID || "2643859951",
+  bottom: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM || "6080221282",
 } as const;
 
 declare global {
@@ -86,16 +86,16 @@ export function AdSenseBanner({
   return (
     <aside
       aria-label={label}
-      className={`mx-auto w-full max-w-3xl my-4 ${className}`}
+      className={`mx-auto w-full max-w-3xl my-4 [&:has(ins[data-ad-status='unfilled'])]:hidden ${className}`}
     >
-      <div className="rounded-2xl border border-[#E5BE6C]/20 bg-[#0B0714]/75 backdrop-blur-md px-3 py-2.5 text-center">
-        <span className="block text-[9px] uppercase tracking-[0.22em] text-white/35 mb-1.5">
+      <div className="rounded-2xl border border-[#E5BE6C]/15 bg-[#0B0714]/65 backdrop-blur-md px-3 py-2 text-center">
+        <span className="block text-[9px] uppercase tracking-[0.22em] text-white/35 mb-1">
           {label}
         </span>
 
         <ins
           className="adsbygoogle block w-full overflow-hidden"
-          style={{ display: "block", minHeight: "90px" }}
+          style={{ display: "block" }}
           data-ad-client={ADSENSE_CLIENT}
           data-ad-slot={slotId}
           data-ad-format="auto"

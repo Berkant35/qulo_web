@@ -48,6 +48,10 @@ test("tum Flow tarot gorselleri, falci videosu ve mor duman public/ icinde mevcu
 test("ads.txt mevcut ve pub-1650543626009624 icerir", () => {
   const adsTxt = readFileSync("public/ads.txt", "utf8");
   assert.ok(adsTxt.includes("pub-1650543626009624"));
+  const adUnit = readFileSync("src/components/tarot/AdSenseUnit.tsx", "utf8");
+  assert.ok(adUnit.includes("8838567367"), "TOP slot ID tanimli olmali");
+  assert.ok(adUnit.includes("2643859951"), "MID slot ID tanimli olmali");
+  assert.ok(adUnit.includes("6080221282"), "BOTTOM slot ID tanimli olmali");
 });
 
 test("drawFreshTableCards ayni masada benzersiz gorsellerle 9 kart ceker", () => {
