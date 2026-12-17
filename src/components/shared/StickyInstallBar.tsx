@@ -9,7 +9,7 @@ const DISMISS_KEY = "qulo_sticky_dismissed_at";
 const DISMISS_DAYS = 7;
 const SHOW_AFTER_PX = 400;
 /** Pages that already are a single install/share call to action. */
-const EXCLUDED = /^\/[a-z]{2}\/(q|invite|reset-password)(\/|$)/;
+const EXCLUDED = /^\/[a-z]{2}\/(q|invite|reset-password|kismettarot)(\/|$)/;
 
 /**
  * Mobile-only install bar for content pages. The glossary/blog/answers pages are the

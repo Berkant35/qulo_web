@@ -745,6 +745,26 @@
   to = "/tr/email-verified/index.html"
   status = 200
 
+[[redirects]]
+  from = "/kismettarot"
+  to = "/tr/kismettarot/"
+  status = 301
+
+[[redirects]]
+  from = "/kismettarot/"
+  to = "/tr/kismettarot/"
+  status = 301
+
+[[redirects]]
+  from = "/kismettarot/uygulama"
+  to = "/tr/kismettarot/uygulama/"
+  status = 301
+
+[[redirects]]
+  from = "/kismettarot/uygulama/"
+  to = "/tr/kismettarot/uygulama/"
+  status = 301
+
 # Security headers.
 #
 # The CSP lives here rather than in a <meta http-equiv> tag in layout.tsx:
@@ -771,11 +791,16 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "geolocation=(), microphone=(), camera=()"
-    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://qulo-server-production.up.railway.app https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; manifest-src 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google; font-src 'self'; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google https://www.google.com https://fundingchoicesmessages.google.com; connect-src 'self' https://qulo-server-production.up.railway.app https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://fundingchoicesmessages.google.com; manifest-src 'self'; upgrade-insecure-requests"
 
-# AdMob reads this from the developer-website root; must stay plain text, no redirect.
+# AdMob & AdSense verification files — must stay plain text, no redirect.
 [[headers]]
   for = "/app-ads.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/ads.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
 

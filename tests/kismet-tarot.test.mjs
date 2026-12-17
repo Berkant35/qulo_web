@@ -1,0 +1,113 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  INTENTION_PRESETS,
+  KISMET_DECK,
+  SPREAD_POSITIONS,
+  TAROT_MEDIA,
+  buildSpreadSynthesis,
+  drawFreshTableCards,
+  shuffleDeck,
+} from "../src/lib/tarot/kismetDeck.ts";
+
+test("KISMET_DECK 600 benzersiz ask ve kismet karti uretir", () => {
+  assert.equal(KISMET_DECK.length, 600);
+  const ids = new Set(KISMET_DECK.map((c) => c.id));
+  assert.equal(ids.size, 600);
+  const names = new Set(KISMET_DECK.map((c) => c.nameTr));
+  assert.equal(names.size, 600);
+});
+
+test("her kart 4 pozisyonun tamaminda bos olmayan yorum ve Qulo sorusu tasir", () => {
+  for (const card of KISMET_DECK) {
+    assert.ok(card.essence.trim().length > 15, `${card.id} essence kisa`);
+    assert.ok(card.kismetTip.trim().length > 15, `${card.id} kismetTip kisa`);
+    assert.ok(card.quloQuestionPrompt.trim().endsWith("?"), `${card.id} soru isareti ile bitmeli`);
+    for (const pos of SPREAD_POSITIONS) {
+      const text = card.positions[pos.id];
+      assert.ok(typeof text === "string" && text.trim().length > 30, `${card.id}.${pos.id} eksik`);
+    }
+  }
+});
+
+test("tum Flow tarot gorselleri, falci videosu ve mor duman public/ icinde mevcut", () => {
+  for (const mediaPath of Object.values(TAROT_MEDIA)) {
+    const file = join("public", mediaPath.replace(/^\//, ""));
+    assert.ok(existsSync(file), `Medya dosyasi eksik: ${file}`);
+  }
+  const uniqueImages = new Set(KISMET_DECK.map((c) => c.imagePath));
+  assert.ok(uniqueImages.size >= 150, `En az 150 benzersiz gorsel beklenir, bulunan: ${uniqueImages.size}`);
+  for (const imgPath of uniqueImages) {
+    const file = join("public", imgPath.replace(/^\//, ""));
+    assert.ok(existsSync(file), `Kart gorseli eksik: ${file}`);
+  }
+});
+
+test("ads.txt mevcut ve pub-1650543626009624 icerir", () => {
+  const adsTxt = readFileSync("public/ads.txt", "utf8");
+  assert.ok(adsTxt.includes("pub-1650543626009624"));
+});
+
+test("drawFreshTableCards ayni masada benzersiz gorsellerle 9 kart ceker", () => {
+  const cards = drawFreshTableCards(9);
+  assert.equal(cards.length, 9);
+  assert.equal(new Set(cards.map((c) => c.id)).size, 9);
+  assert.equal(new Set(cards.map((c) => c.imagePath)).size, 9);
+});
+
+test("shuffleDeck orijinal diziyi bozmadan tum elemanlari korur", () => {
+  const sample = KISMET_DECK.slice(0, 30);
+  const original = sample.map((c) => c.id);
+  let seed = 0.37;
+  const rng = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  const shuffled = shuffleDeck(sample, rng);
+  assert.equal(shuffled.length, sample.length);
+  assert.deepEqual(
+    sample.map((c) => c.id),
+    original,
+  );
+  assert.deepEqual(
+    shuffled.map((c) => c.id).sort(),
+    [...original].sort(),
+  );
+  assert.notDeepEqual(
+    shuffled.map((c) => c.id),
+    original,
+  );
+});
+
+test("buildSpreadSynthesis 4 karttan element toplami 4 ve gecerli sentez uretir", () => {
+  const spread = SPREAD_POSITIONS.map((position, idx) => ({
+    position,
+    card: KISMET_DECK[idx],
+  }));
+  const synthesis = buildSpreadSynthesis(spread, INTENTION_PRESETS[0]);
+  const totalElements = Object.values(synthesis.elementCounts).reduce((a, b) => a + b, 0);
+  assert.equal(totalElements, 4);
+  assert.equal(synthesis.majorCount, 4);
+  assert.equal(synthesis.destinyLevel, "Yüksek Kadersel Akış");
+  assert.ok(synthesis.summary.includes(KISMET_DECK[0].nameTr));
+  assert.ok(synthesis.summary.includes(KISMET_DECK[1].nameTr));
+  assert.ok(synthesis.summary.includes(KISMET_DECK[3].nameTr));
+  assert.ok(synthesis.featuredQuestion.endsWith("?"));
+});
+
+test("TR yasal bilgilendirme altbilgisi ve uygulama yonlendirme sayfasi eksiksiz", () => {
+  const footer = readFileSync("src/components/tarot/TarotLegalFooter.tsx", "utf8");
+  assert.ok(footer.includes("18+"), "18+ ibaresi olmali");
+  assert.ok(footer.includes("KVKK"), "KVKK bilgilendirmesi olmali");
+  assert.ok(footer.includes("Google AdSense"), "AdSense seffaflik notu olmali");
+  assert.ok(footer.includes("/tr/privacy-policy/"), "Gizlilik politikasi linki olmali");
+  assert.ok(footer.includes("/tr/terms/"), "Kullanim kosullari linki olmali");
+
+  const appPage = readFileSync("src/app/[locale]/kismettarot/uygulama/page.tsx", "utf8");
+  assert.ok(appPage.includes('locale: "tr"'), "Uygulama yonlendirme sayfasi yalniz TR olmali");
+  const appClient = readFileSync("src/components/tarot/TarotAppRedirectClient.tsx", "utf8");
+  assert.ok(appClient.includes('STORE_REDIRECT("web-kismettarot")'), "Akilli magaza yonlendirmesi olmali");
+  assert.ok(appClient.includes("StoreButton"), "App Store & Google Play butonlari olmali");
+});
