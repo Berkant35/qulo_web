@@ -821,3 +821,7 @@
 [[edge_functions]]
   path = "/go/app"
   function = "store-redirect"
+
+[[edge_functions]]
+  path = "/api/tarot-notify"
+  function = "tarot-notify"

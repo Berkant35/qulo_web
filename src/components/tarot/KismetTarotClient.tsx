@@ -22,6 +22,7 @@ import { InteractiveCardOpener } from "./InteractiveCardOpener";
 import { AdSenseBanner, useAdSenseBootstrap } from "./AdSenseUnit";
 import { TarotLegalFooter } from "./TarotLegalFooter";
 import { TAROT_SHARE_URL, TarotSharePanel } from "./TarotSharePanel";
+import { notifyTarotActivity, notifyTarotVisitOnce } from "@/lib/tarot/tarotNotify";
 
 const TAROT_STORES = storeLinks("web-kismettarot");
 
@@ -53,7 +54,9 @@ export function KismetTarotClient() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const tur = Number(new URLSearchParams(window.location.search).get("tur") || "1");
-    if (Number.isFinite(tur) && tur > 0) setRoundNumber(tur);
+    const safeRound = Number.isFinite(tur) && tur > 0 ? tur : 1;
+    setRoundNumber(safeRound);
+    notifyTarotVisitOnce(safeRound);
   }, []);
 
   const currentPosition = SPREAD_POSITIONS[Math.min(stepIndex, 3)];
@@ -74,8 +77,9 @@ export function KismetTarotClient() {
     setSummaryFocusIdx(0);
     prepareTableForStep([]);
     setStage("ritual-pick");
+    notifyTarotActivity({ event: "start", intention: intention.label });
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [prepareTableForStep]);
+  }, [prepareTableForStep, intention.label]);
 
   const handleChooseFaceDownCard = (card: KismetTarotCard) => {
     setActiveCard(card);
@@ -86,7 +90,13 @@ export function KismetTarotClient() {
   const handleCardOpened = useCallback(() => {
     if (!activeCard) return;
     rememberDrawnCards([activeCard.id]);
-  }, [activeCard]);
+    notifyTarotActivity({
+      event: "card_open",
+      step: currentPosition.order,
+      cardName: activeCard.nameTr,
+      positionTitle: currentPosition.title,
+    });
+  }, [activeCard, currentPosition.order, currentPosition.title]);
 
   const handleAdvanceAfterReveal = () => {
     if (!activeCard) return;
@@ -106,6 +116,13 @@ export function KismetTarotClient() {
     } else {
       setSummaryFocusIdx(0);
       setStage("summary");
+      const finalSynthesis = buildSpreadSynthesis(nextSpread, intention);
+      notifyTarotActivity({
+        event: "complete",
+        intention: intention.label,
+        summaryHeadline: finalSynthesis.headline,
+        cards: nextSpread.map((item) => item.card.nameTr),
+      });
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -116,6 +133,7 @@ export function KismetTarotClient() {
   }, [drawnSpread, intention]);
 
   const handleQuickSharePage = async () => {
+    notifyTarotActivity({ event: "share", shareChannel: "Üst Bar" });
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
         await navigator.share({
@@ -619,12 +637,14 @@ export function KismetTarotClient() {
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 shrink-0">
                   <a
                     href={`/tr/kismettarot/uygulama/?soru=${encodeURIComponent(synthesis.featuredQuestion)}`}
+                    onClick={() => notifyTarotActivity({ event: "app_click", source: "Özet -> Uygulama Sayfası" })}
                     className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#C69AFF]/40 bg-gradient-to-b from-[#9855E8] to-[#722BC4] px-5 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_22px_rgba(114,43,196,0.35)] transition-all hover:brightness-110 active:scale-[0.99]"
                   >
                     <span>Qulo Uygulamasına Geç</span>
                   </a>
                   <a
                     href={STORE_REDIRECT("web-kismettarot")}
+                    onClick={() => notifyTarotActivity({ event: "app_click", source: "Özet -> Direkt Mağaza" })}
                     className="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-[#E5BE6C]/35 bg-[#150D24] px-5 py-3 text-sm font-medium text-[#F5E0AE] transition-colors hover:border-[#E5BE6C]/65 hover:bg-[#1E1333]"
                   >
                     Ücretsiz İndir
@@ -680,12 +700,14 @@ export function KismetTarotClient() {
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <Link
                   href="/tr/kismettarot/uygulama/"
+                  onClick={() => notifyTarotActivity({ event: "app_click", source: "Alt Kart -> Uygulama Sayfası" })}
                   className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#C69AFF]/40 bg-gradient-to-b from-[#9855E8] to-[#722BC4] px-5 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_rgba(114,43,196,0.35)] transition-all hover:brightness-110 active:scale-[0.99]"
                 >
                   <span>Qulo&apos;ya Geç</span>
                 </Link>
                 <a
                   href={STORE_REDIRECT("web-kismettarot")}
+                  onClick={() => notifyTarotActivity({ event: "app_click", source: "Alt Kart -> Direkt Mağaza" })}
                   className="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-[#E5BE6C]/35 bg-[#150D24] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#F5E0AE] transition-colors hover:border-[#E5BE6C]/65 hover:bg-[#1E1333]"
                 >
                   Mağazada Aç

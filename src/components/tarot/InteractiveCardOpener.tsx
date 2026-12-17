@@ -9,6 +9,7 @@ import {
 } from "@/lib/tarot/kismetDeck";
 import { TarotCardFace } from "./TarotCardFace";
 import { TAROT_SHARE_URL, buildSingleCardShareText } from "./TarotSharePanel";
+import { notifyTarotActivity } from "@/lib/tarot/tarotNotify";
 
 interface InteractiveCardOpenerProps {
   card: KismetTarotCard;
@@ -403,6 +404,11 @@ export function InteractiveCardOpener({
               <button
                 type="button"
                 onClick={async () => {
+                  notifyTarotActivity({
+                    event: "share",
+                    shareChannel: "Tek Kart",
+                    cardName: card.nameTr,
+                  });
                   const text = buildSingleCardShareText(card, position);
                   try {
                     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

@@ -66,10 +66,10 @@ export function TarotLegalFooter({ hideAppPageLink = false }: TarotLegalFooterPr
               KVKK (6698 Sayılı Kanun) &amp; Tarayıcı İçi Çalışma
             </p>
             <p>
-              Seçtiğiniz niyet ve açtığınız kartlar sunucularımıza gönderilmez ve kişisel veri
-              olarak kaydedilmez. Yalnızca aynı kartların tekrar etmemesi için tarayıcınızın yerel
-              depolamasında (<code className="text-white/80">localStorage</code>) geçici olarak
-              saklanır; tarayıcı ayarlarından dilediğiniz zaman silebilirsiniz.
+              Kişisel verileriniz (kimlik, iletişim veya profil bilgisi) toplanmaz ve veritabanına
+              kaydedilmez. Aynı kartların tekrar etmemesi için açılım geçmişi yalnızca tarayıcınızın
+              yerel depolamasında (<code className="text-white/80">localStorage</code>) geçici
+              olarak tutulur; tarayıcı ayarlarından dilediğiniz zaman silebilirsiniz.
             </p>
           </div>
         </div>

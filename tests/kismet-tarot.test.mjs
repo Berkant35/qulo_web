@@ -11,6 +11,10 @@ import {
   drawFreshTableCards,
   shuffleDeck,
 } from "../src/lib/tarot/kismetDeck.ts";
+import tarotNotifyHandler, {
+  formatTarotTelegramMessage,
+  isAllowedOrigin,
+} from "../netlify/edge-functions/tarot-notify.ts";
 
 test("KISMET_DECK 600 benzersiz ask ve kismet karti uretir", () => {
   assert.equal(KISMET_DECK.length, 600);
@@ -114,4 +118,52 @@ test("TR yasal bilgilendirme altbilgisi ve uygulama yonlendirme sayfasi eksiksiz
   const appClient = readFileSync("src/components/tarot/TarotAppRedirectClient.tsx", "utf8");
   assert.ok(appClient.includes('STORE_REDIRECT("web-kismettarot")'), "Akilli magaza yonlendirmesi olmali");
   assert.ok(appClient.includes("StoreButton"), "App Store & Google Play butonlari olmali");
+});
+
+test("tarot-notify edge function origin, bot filtresi ve Telegram mesaj bicimlendirmesi dogru", async () => {
+  assert.equal(isAllowedOrigin("https://quloapp.com", null), true);
+  assert.equal(isAllowedOrigin("https://evil.example", null), false);
+
+  const msg = formatTarotTelegramMessage(
+    {
+      event: "card_open",
+      step: 2,
+      cardName: "Aşıklar <script>",
+      positionTitle: "Karşına Çıkacak Kısmet",
+    },
+    { country: "TR", city: "İstanbul", device: "Mobil" },
+  );
+  assert.ok(msg.includes("Kart açıldı (2/4): Aşıklar script"));
+  assert.ok(!msg.includes("<script>"));
+  assert.ok(msg.includes("TR · İstanbul · Mobil"));
+
+  // Dis origin reddedilmeli (403)
+  const forbidden = await tarotNotifyHandler(
+    new Request("https://quloapp.com/api/tarot-notify", {
+      method: "POST",
+      headers: { origin: "https://spam.example", "user-agent": "Mozilla/5.0" },
+      body: JSON.stringify({ event: "visit" }),
+    }),
+  );
+  assert.equal(forbidden.status, 403);
+
+  // Bot istegi sessizce 204 donmeli
+  const botRes = await tarotNotifyHandler(
+    new Request("https://quloapp.com/api/tarot-notify", {
+      method: "POST",
+      headers: { origin: "https://quloapp.com", "user-agent": "Googlebot/2.1" },
+      body: JSON.stringify({ event: "visit" }),
+    }),
+  );
+  assert.equal(botRes.status, 204);
+
+  // Env yokken gecerli istek hata vermeden 204 donmeli
+  const okRes = await tarotNotifyHandler(
+    new Request("https://quloapp.com/api/tarot-notify", {
+      method: "POST",
+      headers: { origin: "https://quloapp.com", "user-agent": "Mozilla/5.0 iPhone" },
+      body: JSON.stringify({ event: "visit" }),
+    }),
+  );
+  assert.equal(okRes.status, 204);
 });

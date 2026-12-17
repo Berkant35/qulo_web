@@ -8,6 +8,7 @@ import type {
   SpreadPosition,
   SpreadSynthesis,
 } from "@/lib/tarot/kismetDeck";
+import { notifyTarotActivity } from "@/lib/tarot/tarotNotify";
 
 export const TAROT_SHARE_URL = "https://quloapp.com/tr/kismettarot/";
 
@@ -272,6 +273,7 @@ export function TarotSharePanel({
   );
 
   async function handleCopyText() {
+    notifyTarotActivity({ event: "share", shareChannel: "Metin Kopyala" });
     try {
       await navigator.clipboard.writeText(shareText);
       setCopied(true);
@@ -285,6 +287,7 @@ export function TarotSharePanel({
     if (exporting) return;
     setExporting(true);
     setStoryStatus(null);
+    notifyTarotActivity({ event: "share", shareChannel: "Hikaye Görseli" });
     try {
       const blob = await renderSpreadStoryBlob(spread, intention, synthesis);
       if (!blob) return;
@@ -370,6 +373,7 @@ export function TarotSharePanel({
           href={`https://wa.me/?text=${encodedText}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => notifyTarotActivity({ event: "share", shareChannel: "WhatsApp" })}
           className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white/85 transition-colors hover:border-qulo-green/60 hover:bg-qulo-green/10 hover:text-white"
         >
           WhatsApp
@@ -379,6 +383,7 @@ export function TarotSharePanel({
           href={`https://twitter.com/intent/tweet?text=${shortTweet}&url=${encodedUrl}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => notifyTarotActivity({ event: "share", shareChannel: "X" })}
           className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white/85 transition-colors hover:border-white/35 hover:bg-white/[0.1] hover:text-white"
         >
           X
@@ -388,6 +393,7 @@ export function TarotSharePanel({
           href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => notifyTarotActivity({ event: "share", shareChannel: "Telegram" })}
           className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white/85 transition-colors hover:border-sky-400/50 hover:bg-sky-400/10 hover:text-white"
         >
           Telegram

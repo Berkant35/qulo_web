@@ -8,6 +8,7 @@ import { StoreButton } from "@/components/shared/StoreButton";
 import { TAROT_MEDIA } from "@/lib/tarot/kismetDeck";
 import { AdSenseBanner, useAdSenseBootstrap } from "./AdSenseUnit";
 import { TarotLegalFooter } from "./TarotLegalFooter";
+import { notifyTarotActivity } from "@/lib/tarot/tarotNotify";
 
 const STORES = storeLinks("web-kismettarot");
 
@@ -152,6 +153,7 @@ export function TarotAppRedirectClient() {
           <div className="mt-7 flex flex-col items-center gap-4">
             <a
               href={STORE_REDIRECT("web-kismettarot")}
+              onClick={() => notifyTarotActivity({ event: "app_click", source: "Uygulama Sayfası -> Mağaza" })}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#C69AFF]/40 bg-gradient-to-b from-[#9855E8] to-[#722BC4] px-8 py-3.5 text-sm sm:text-base font-semibold tracking-[0.01em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_28px_rgba(114,43,196,0.4)] transition-all hover:brightness-110 active:scale-[0.99]"
             >
               <span>Qulo&apos;yu Ücretsiz İndir</span>
