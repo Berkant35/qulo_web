@@ -12,6 +12,8 @@ import { Footer } from "@/components/footer/Footer";
 import { ScrollToTop } from "@/components/shared/ScrollToTop";
 import { FAQ, faqTitle } from "@/components/shared/FAQ";
 import { FAQ_DATA } from "@/lib/constants/metadata";
+import { KismetTarotPromo } from "@/components/tarot/KismetTarotPromo";
+import { isTurkeyLocale } from "@/lib/tarot/turkeyVisibility";
 
 export default async function Home({
   params,
@@ -20,6 +22,7 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const showKismetTarot = isTurkeyLocale(locale);
 
   return (
     <main id="main-content" className="min-h-screen bg-qulo-bg relative">
@@ -27,6 +30,7 @@ export default async function Home({
       <Navbar />
       <Hero />
       <SectionDivider />
+      {showKismetTarot && <KismetTarotPromo />}
       <HowItWorks />
       <SectionDivider />
       <Features />

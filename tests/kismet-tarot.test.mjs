@@ -15,6 +15,12 @@ import tarotNotifyHandler, {
   formatTarotTelegramMessage,
   isAllowedOrigin,
 } from "../netlify/edge-functions/tarot-notify.ts";
+import {
+  KISMET_TAROT_HREF,
+  isTurkeyLocale,
+  isTurkeyTimezone,
+  shouldShowTurkeyTarotPromo,
+} from "../src/lib/tarot/turkeyVisibility.ts";
 
 test("KISMET_DECK 600 benzersiz ask ve kismet karti uretir", () => {
   assert.equal(KISMET_DECK.length, 600);
@@ -166,4 +172,36 @@ test("tarot-notify edge function origin, bot filtresi ve Telegram mesaj bicimlen
     }),
   );
   assert.equal(okRes.status, 204);
+});
+
+test("ana sayfa Kismet Tarotu bolumu yalnizca Turkiye ve Turkce (tr) icin gorunur", () => {
+  assert.equal(KISMET_TAROT_HREF, "/tr/kismettarot/");
+  assert.equal(isTurkeyLocale("tr"), true);
+  assert.equal(isTurkeyLocale("TR"), true);
+  assert.equal(isTurkeyLocale("en"), false);
+  assert.equal(isTurkeyLocale("de"), false);
+
+  assert.equal(isTurkeyTimezone("Europe/Istanbul"), true);
+  assert.equal(isTurkeyTimezone("Asia/Istanbul"), true);
+  assert.equal(isTurkeyTimezone("Turkey"), true);
+  assert.equal(isTurkeyTimezone(undefined), true);
+  assert.equal(isTurkeyTimezone("Europe/Berlin"), false);
+  assert.equal(isTurkeyTimezone("America/New_York"), false);
+
+  assert.equal(
+    shouldShowTurkeyTarotPromo({ locale: "tr", timeZone: "Europe/Istanbul" }),
+    true,
+  );
+  assert.equal(
+    shouldShowTurkeyTarotPromo({ locale: "tr", timeZone: "Europe/Berlin" }),
+    false,
+  );
+  assert.equal(
+    shouldShowTurkeyTarotPromo({ locale: "en", timeZone: "Europe/Istanbul" }),
+    false,
+  );
+
+  const homePage = readFileSync("src/app/[locale]/page.tsx", "utf8");
+  assert.ok(homePage.includes("isTurkeyLocale(locale)"), "Ana sayfa locale=tr kapisi icermeli");
+  assert.ok(homePage.includes("KismetTarotPromo"), "Ana sayfa KismetTarotPromo bilesenini kullanmali");
 });
